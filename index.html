@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生日祝福特效</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+            transition: opacity 1.5s ease;
+        }
+        
+        .title {
+            color: white;
+            font-size: 3.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 10px #ff4da6, 0 0 20px #ff4da6, 0 0 30px #ff4da6;
+            animation: pulse 2s infinite;
+        }
+        
+        .message {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        
+        .blessing {
+            position: absolute;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+            animation: float 6s ease-in-out forwards;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 40px;
+            animation: heartFloat 8s ease-in-out forwards;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.9;
+        }
+        
+        .sparkle {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background-color: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px #ffeb3b;
+            animation: sparkleFloat 4s ease-in-out forwards;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        @keyframes float {
+            0% { 
+                transform: translateY(100vh) scale(0.5) rotate(0deg); 
+                opacity: 0; 
+            }
+            10% { 
+                opacity: 1; 
+                transform: translateY(90vh) scale(1) rotate(5deg); 
+            }
+            90% { 
+                opacity: 1; 
+            }
+            100% { 
+                transform: translateY(-100px) scale(1) rotate(10deg); 
+                opacity: 0; 
+            }
+        }
+        
+        @keyframes heartFloat {
+            0% { 
+                transform: translateY(100vh) scale(0.3) rotate(0deg); 
+                opacity: 0; 
+            }
+            15% { 
+                opacity: 1; 
+                transform: translateY(85vh) scale(1.2) rotate(5deg); 
+            }
+            50% {
+                transform: translateY(50vh) scale(1.5) rotate(-5deg);
+            }
+            85% { 
+                opacity: 0.8; 
+            }
+            100% { 
+                transform: translateY(-150px) scale(1) rotate(10deg); 
+                opacity: 0; 
+            }
+        }
+        
+        @keyframes sparkleFloat {
+            0% { 
+                transform: translateY(100vh) translateX(0) scale(0.5); 
+                opacity: 0; 
+            }
+            20% { 
+                opacity: 1; 
+                transform: translateY(80vh) translateX(10px) scale(1); 
+            }
+            50% {
+                transform: translateY(50vh) translateX(-10px) scale(1.2);
+            }
+            80% { 
+                opacity: 0.7; 
+            }
+            100% { 
+                transform: translateY(-100px) translateX(5px) scale(0.8); 
+                opacity: 0; 
+            }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .music-notice {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: white;
+            font-size: 16px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContainer">
+        <h1 class="title">生日快乐！</h1>
+        <p class="message">钢筋🧀大宝，祝你永远开心幸福！</p>
+    </div>
+    
+    <div class="music-notice">背景音乐已自动播放</div>
+
+    <audio id="birthdayMusic" loop autoplay>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-happy-birthday-to-you-443.mp3" type="audio/mpeg">
+        您的浏览器不支持音频元素。
+    </audio>
+
+    <script>
+        const blessings = [
+            '钢筋🧀大宝', '生日快乐', '祝你快乐', '🎉🎉🎉', '万事如意', 'Good Luck', 
+            '心想事成', '🎊🎊🎊', '永远幸福', '你最棒', '幸福安康', 
+            '福气满满', '🎈幸运', '前程似锦', '你是最棒的', '祝福你', 
+            '🌟永恒', '愿你安好', '遇见你真幸运', '🌟心之所愿', 
+            '每天开心', '你最特别', '健康长寿', '笑口常开', '梦想成真'
+        ];
+        
+        const heartSymbols = ['❤️', '💖', '💗', '💓', '💞', '💕', '💘', '💝', '🧡', '💛', '💚', '💙', '💜'];
+        
+        const colors = [
+            '#FF6B6B', '#FF9E7D', '#FFD166', '#06D6A0', '#118AB2', 
+            '#073B4C', '#7209B7', '#F15BB5', '#FEE440', '#00BBF9', 
+            '#00F5D4', '#FF9F1C', '#E71D36', '#662E9B', '#2EC4B6'
+        ];
+        
+        let animationInterval;
+        const birthdayMusic = document.getElementById('birthdayMusic');
+        const mainContainer = document.getElementById('mainContainer');
+        
+        // 初始化页面 - 5秒后隐藏主标题和消息
+        setTimeout(() => {
+            mainContainer.classList.add('hidden');
+        }, 5000);
+        
+        function createBlessing() {
+            const blessing = document.createElement('div');
+            blessing.className = 'blessing';
+            blessing.textContent = blessings[Math.floor(Math.random() * blessings.length)];
+            blessing.style.left = Math.random() * 100 + 'vw';
+            blessing.style.color = colors[Math.floor(Math.random() * colors.length)];
+            blessing.style.fontSize = (28 + Math.random() * 20) + 'px';
+            blessing.style.animationDuration = (4 + Math.random() * 5) + 's';
+            
+            document.body.appendChild(blessing);
+            
+            setTimeout(() => {
+                if (blessing.parentNode) {
+                    blessing.remove();
+                }
+            }, 6000);
+        }
+        
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+            heart.style.fontSize = (40 + Math.random() * 40) + 'px';
+            heart.style.animationDuration = (5 + Math.random() * 6) + 's';
+            
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                if (heart.parentNode) {
+                    heart.remove();
+                }
+            }, 8000);
+        }
+        
+        function createSparkle() {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = Math.random() * 100 + 'vw';
+            sparkle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            document.body.appendChild(sparkle);
+            
+            setTimeout(() => {
+                if (sparkle.parentNode) {
+                    sparkle.remove();
+                }
+            }, 4000);
+        }
+        
+        function startAnimation() {
+            animationInterval = setInterval(() => {
+                // 随机创建祝福语、爱心或闪光
+                const type = Math.random();
+                if (type < 0.5) {
+                    createBlessing();
+                } else if (type < 0.8) {
+                    createHeart();
+                } else {
+                    createSparkle();
+                }
+            }, 150);
+            
+            // 运行40秒后自动停止
+            setTimeout(() => {
+                clearInterval(animationInterval);
+            }, 40000);
+        }
+        
+        // 尝试自动播放音乐
+        birthdayMusic.play().catch(e => {
+            console.log("自动播放被阻止，需要用户交互");
+            // 如果自动播放失败，显示提示
+            document.querySelector('.music-notice').textContent = "点击页面任意位置播放音乐";
+        });
+        
+        // 点击页面也可以触发祝福和播放音乐
+        document.addEventListener('click', (e) => {
+            // 如果音乐还没播放，点击页面也可以播放音乐
+            if (birthdayMusic.paused) {
+                birthdayMusic.play();
+                document.querySelector('.music-notice').textContent = "背景音乐已播放";
+            }
+            
+            // 点击时额外创建一些祝福
+            createBlessing();
+            createHeart();
+        });
+        
+        // 初始启动动画
+        setTimeout(startAnimation, 1000);
+    </script>
+</body>
+</html>
+    
